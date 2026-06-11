@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunnyside Smiles — Orthodontics for happy smiles</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap');
+:root{
+  /* ---- Brand values (client tokens.css overrides these) ---- */
+  --color-accent: #f05252;        /* bright coral — a FILL color (blocks, buttons, badges) */
+  --color-accent-2: #2dd4bf;      /* teal secondary, for color-blocking */
+  --color-accent-3: #ffd166;      /* sunny yellow — third playful color */
+  --color-bg: #fff7ed;
+  --color-ink: #1f2937;
+  --font-display: 'Fredoka', 'Baloo 2', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+
+  /* ---- Derived colors (track the brand automatically; swap a brand value, these follow) ---- */
+  /* Accent-as-TEXT must clear WCAG AA on light bg; the bright accent usually can't, so deepen it. */
+  --color-accent-text: color-mix(in oklab, var(--color-accent) 70%, #3a1000);
+  --bg-soft:   color-mix(in oklab, var(--color-bg) 65%, #ffffff);            /* near-white canvas */
+  --tint-accent: color-mix(in oklab, var(--color-accent) 15%, var(--bg-soft)); /* soft hero wash */
+  /* Dark inks for text ON the loud fills — anchored near-black so contrast holds for ANY accent. */
+  --ink-on-accent: color-mix(in oklab, var(--color-accent) 22%, #190a00);    /* dark warm ink on coral */
+  --ink-on-teal:   color-mix(in oklab, var(--color-accent-2) 22%, #001712);  /* deep ink on teal */
+
+  /* ---- Geometry ---- */
+  --radius: 28px;
+  --radius-pill: 999px;
+  --r: var(--radius);
+  --r-pill: var(--radius-pill);
+  --space-unit: 28px;
+  --logo-max-h: 56px;
+
+  /* ---- Hard offset shadows (sticker feel; colors track the brand ink) ---- */
+  --shadow-pop:    0 6px 0 color-mix(in srgb, var(--ink-on-accent), transparent 84%);
+  --shadow-soft:   0 14px 0 color-mix(in srgb, var(--color-accent-2), transparent 72%);
+  --shadow-onteal: 0 6px 0 color-mix(in srgb, var(--ink-on-teal), transparent 78%);
+
+  /* ---- Convenience aliases (used by treatment + compositions) ---- */
+  --accent: var(--color-accent);
+  --teal: var(--color-accent-2);
+  --sun: var(--color-accent-3);
+  --ink: var(--color-ink);
+  --bg: var(--color-bg);
+  --accent-text: var(--color-accent-text);
+
+  /* ---- Legacy ad-slot tokens ---- */
+  --eyebrow-spacing: 0.02em;
+  --rule: none;
+  /* Sunnyside leans into a sunny coral-to-gold energy; bright by design. */
+  --color-accent: #ff8a3d;
+  /* Inherits rounded geometry, chunky display type, and bouncy rhythm from persona-howser. */
+  /* If fonts=brand, the engine writes --font-display/--font-body from brandFonts. */
+}
+.nav-logo svg,.foot-logo svg{height:42px;width:auto;display:block}
+/* OrthoBoost web foundation — Howser persona "UI bones".
+   Layout + treatment only. ALL identity (font, color, geometry) comes from the
+   persona + client tokens promoted to :root by the build (same cascade the ads use).
+   Swap the two token sources and the whole foundation re-skins.
+
+   Howser DNA implemented here, parameterized by tokens: loud color-blocking, big rounded
+   display type, pill geometry, rounded-mask photo, sticker offer badge, confetti motif,
+   hard offset shadows, dense + bouncy rhythm. */
+
+:root {
+  /* Composition-level constants, derived from the brand tokens. */
+  --accent: var(--color-accent, #ff8a3d);     /* Sunnyside sunny coral — a FILL color */
+  --teal: var(--color-accent-2, #2dd4bf);      /* persona secondary */
+  --sun: #ffd166;                              /* confetti yellow */
+  --ink: var(--color-ink, #1f2937);
+  --bg: var(--color-bg, #fff7ed);
+  --bg-soft: #fffaf2;
+
+  /* Accent-as-text uses the persona's derived deepened coral (--color-accent-text);
+     falls back to a literal if the token isn't present. See persona-howser/persona.css. */
+  --accent-text: var(--color-accent-text, #d9480f);
+
+  /* Text colors that clear WCAG AA on their backgrounds.
+     Sunnyside's coral is too light to carry WHITE text (~2.2:1), so on-accent text
+     is a warm deep ink instead (~5.8:1) — keeps the color loud, stays readable.
+     On the teal band, a deep teal-ink mirrors the persona's offer sticker. */
+  --ink-on-accent: #4a2208;                    /* warm dark ink on coral */
+  --ink-on-teal: #06302b;                      /* deep teal-ink on teal */
+
+  --r: var(--radius, 28px);
+  --r-pill: var(--radius-pill, 999px);
+  --pad-x: clamp(24px, 6vw, 88px);
+  --maxw: 1320px;                  /* content cap; backgrounds stay full-bleed */
+  --shadow-pop: 0 6px 0 rgba(74, 34, 8, 0.16);  /* hard, no blur — sticker feel */
+  --shadow-soft: 0 14px 0 rgba(45, 212, 191, 0.28);
+
+  /* z-index scale */
+  --z-confetti: 0;
+  --z-content: 1;
+  --z-nav: 10;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.page {
+  font-family: var(--font-body, system-ui, sans-serif);
+  color: var(--ink);
+  background: var(--bg-soft);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; }
+
+.skip-link {
+  position: absolute; left: 16px; top: 16px; z-index: 100;
+  background: var(--accent); color: var(--ink-on-accent);
+  padding: 10px 18px; border-radius: var(--r-pill); font-weight: 800;
+  text-decoration: none; transform: translateY(-200%);
+  transition: transform 0.18s ease-out;
+}
+.skip-link:focus { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
+
+/* ---------- Shared button primitive (the one CTA the whole system reuses) ---------- */
+.btn {
+  display: inline-block; text-decoration: none; cursor: pointer;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-weight: 800; line-height: 1; border: 0;
+  border-radius: var(--r-pill);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-primary {
+  background: var(--accent); color: var(--ink-on-accent);
+  padding: 18px 34px; font-size: 1.12rem;
+  box-shadow: var(--shadow-pop);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 9px 0 rgba(74, 34, 8, 0.18); }
+.btn-primary:active { transform: translateY(2px); box-shadow: 0 3px 0 rgba(74, 34, 8, 0.16); }
+
+.btn-onband {
+  background: var(--bg-soft); color: var(--ink-on-teal);
+  padding: 16px 32px; font-size: 1.06rem;
+  box-shadow: 0 6px 0 rgba(6, 48, 43, 0.22);
+}
+.btn-onband:hover { transform: translateY(-2px); box-shadow: 0 9px 0 rgba(6, 48, 43, 0.26); }
+.btn-onband:active { transform: translateY(2px); box-shadow: 0 3px 0 rgba(6, 48, 43, 0.22); }
+
+:where(a, .btn):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Nav ---------- */
+.nav {
+  position: relative; z-index: var(--z-nav);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; padding: 22px max(var(--pad-x), calc((100% - var(--maxw)) / 2));
+}
+.nav-logo { color: var(--accent-text); display: inline-flex; }
+.nav-logo img, .nav-logo svg { height: 42px; width: auto; }
+.nav-links { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 36px); }
+.nav-links > a:not(.btn) {
+  color: var(--ink); text-decoration: none; font-weight: 700; font-size: 1.02rem;
+  white-space: nowrap;
+}
+.nav-links > a:not(.btn):hover { color: var(--accent-text); }
+.nav-cta { padding: 12px 24px; font-size: 1rem; }
+
+/* ---------- Hero (Howser archetype B: oversized rounded headline + rounded-mask photo) ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  padding: clamp(28px, 5vw, 56px) 0 clamp(64px, 8vw, 104px);
+  background: linear-gradient(176deg, #ffe7d2 0%, var(--bg-soft) 70%);
+  border-radius: 0 0 clamp(32px, 6vw, 56px) clamp(32px, 6vw, 56px);
+}
+.hero-inner {
+  position: relative;
+  max-width: var(--maxw); margin-inline: auto; padding-inline: var(--pad-x);
+  display: grid; grid-template-columns: 1.04fr 0.96fr;
+  gap: clamp(28px, 5vw, 64px); align-items: center;
+}
+.hero-text { position: relative; z-index: var(--z-content); }
+.hero-headline {
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-weight: 700;
+  font-size: clamp(2.7rem, 7vw, 5rem);
+  line-height: 0.98; letter-spacing: -0.02em;
+  color: var(--accent-text); text-wrap: balance;
+}
+.hero-subhead {
+  margin-top: 29px; max-width: 32ch;
+  font-size: clamp(1.1rem, 1.7vw, 1.4rem); line-height: 1.5;
+  color: var(--ink); text-wrap: pretty;
+}
+.hero-actions {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 18px; margin-top: 44px;
+}
+.offer-badge {
+  display: inline-block; background: var(--teal); color: var(--ink-on-teal);
+  font-weight: 800; font-size: 1.06rem; padding: 13px 22px;
+  border-radius: var(--r-pill); transform: rotate(-3deg);
+  box-shadow: 0 5px 0 rgba(6, 48, 43, 0.2);
+}
+
+/* Reassurance cues — non-numeric, anchor the left column and reassure parents */
+.hero-reassure {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 10px 24px;
+  margin-top: 39px;
+}
+.hero-reassure li {
+  position: relative; padding-left: 22px;
+  font-weight: 700; font-size: 1rem; color: var(--ink);
+}
+.hero-reassure li::before {
+  content: ""; position: absolute; left: 0; top: 0.42em;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--teal); box-shadow: 0 2px 0 rgba(6, 48, 43, 0.18);
+}
+
+.hero-photo { position: relative; z-index: var(--z-content); justify-self: center; }
+.hero-photo img {
+  width: 100%; max-width: 520px; height: auto; aspect-ratio: 1 / 1;
+  object-fit: cover; object-position: center 30%;
+  border: 12px solid #fff; border-radius: 40px;
+  box-shadow: var(--shadow-soft);
+}
+
+/* Hero dot field — full-width, depth-pulsing (dots scale toward/away from the viewer).
+   Sits behind the hero content; spans the whole hero, not just the centered column. */
+.hero-dots { position: absolute; inset: 0; z-index: var(--z-confetti); pointer-events: none; overflow: hidden; }
+.hd { position: absolute; border-radius: 50%; }
+.hd1  { width: 64px;  height: 64px;  background: var(--sun);    left: 3%;  top: 18%; }
+.hd2  { width: 104px; height: 104px; background: var(--teal);   left: 9%;  top: 62%; }
+.hd3  { width: 48px;  height: 48px;  background: var(--accent); left: 15%; top: 34%; }
+.hd4  { width: 80px;  height: 80px;  background: var(--sun);    left: 21%; top: 80%; }
+.hd5  { width: 56px;  height: 56px;  background: var(--teal);   left: 27%; top: 12%; }
+.hd6  { width: 120px; height: 120px; background: var(--accent); left: 33%; top: 50%; }
+.hd7  { width: 40px;  height: 40px;  background: var(--sun);    left: 40%; top: 26%; }
+.hd8  { width: 72px;  height: 72px;  background: var(--teal);   left: 46%; top: 72%; }
+.hd9  { width: 88px;  height: 88px;  background: var(--accent); left: 53%; top: 16%; }
+.hd10 { width: 56px;  height: 56px;  background: var(--sun);    left: 60%; top: 46%; }
+.hd11 { width: 96px;  height: 96px;  background: var(--teal);   left: 66%; top: 82%; }
+.hd12 { width: 48px;  height: 48px;  background: var(--accent); left: 72%; top: 28%; }
+.hd13 { width: 132px; height: 132px; background: var(--sun);    left: 78%; top: 58%; }
+.hd14 { width: 64px;  height: 64px;  background: var(--teal);   left: 84%; top: 14%; }
+.hd15 { width: 80px;  height: 80px;  background: var(--accent); left: 89%; top: 74%; }
+.hd16 { width: 112px; height: 112px; background: var(--sun);    left: 94%; top: 40%; }
+.hd17 { width: 48px;  height: 48px;  background: var(--accent); left: 11%; top: 90%; }
+.hd18 { width: 56px;  height: 56px;  background: var(--teal);   left: 96%; top: 88%; }
+@media (prefers-reduced-motion: no-preference) {
+  .hd { animation: depth 6s ease-in-out infinite; }
+  .hd1  { animation-duration: 5.4s; animation-delay: -0.2s; }
+  .hd2  { animation-duration: 7.1s; animation-delay: -2.3s; }
+  .hd3  { animation-duration: 4.6s; animation-delay: -1.1s; }
+  .hd4  { animation-duration: 6.3s; animation-delay: -3.4s; }
+  .hd5  { animation-duration: 5.0s; animation-delay: -0.7s; }
+  .hd6  { animation-duration: 7.8s; animation-delay: -4.0s; }
+  .hd7  { animation-duration: 4.4s; animation-delay: -1.9s; }
+  .hd8  { animation-duration: 6.0s; animation-delay: -2.8s; }
+  .hd9  { animation-duration: 5.7s; animation-delay: -0.4s; }
+  .hd10 { animation-duration: 6.8s; animation-delay: -3.1s; }
+  .hd11 { animation-duration: 5.1s; animation-delay: -1.5s; }
+  .hd12 { animation-duration: 4.8s; animation-delay: -2.0s; }
+  .hd13 { animation-duration: 7.4s; animation-delay: -0.9s; }
+  .hd14 { animation-duration: 5.3s; animation-delay: -3.7s; }
+  .hd15 { animation-duration: 6.5s; animation-delay: -1.3s; }
+  .hd16 { animation-duration: 4.9s; animation-delay: -2.6s; }
+  .hd17 { animation-duration: 5.8s; animation-delay: -0.5s; }
+  .hd18 { animation-duration: 6.2s; animation-delay: -3.9s; }
+}
+@keyframes depth {
+  0%, 100% { transform: scale(0.7);  opacity: 0.08; }
+  50%      { transform: scale(1.25); opacity: 0.32; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
+}
+
+/* ---------- CTA band (loud teal block, rounded, pops off the cream) ---------- */
+.band {
+  position: relative;
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: clamp(28px, 4vw, 64px); text-align: left;
+  margin: clamp(40px, 6vw, 72px) auto;
+  max-width: var(--maxw); width: calc(100% - 2 * var(--pad-x));   /* fills the page width, content laid out across it */
+  padding: clamp(40px, 5vw, 64px) clamp(36px, 5vw, 72px);
+  background: var(--teal); color: var(--ink-on-teal);
+  border-radius: clamp(32px, 5vw, 48px);
+  box-shadow: 0 12px 0 rgba(6, 48, 43, 0.12);
+}
+.band-lead { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.band-text, .band .btn-onband { position: relative; z-index: 1; }
+.band .btn-onband { flex: none; }
+
+@media (max-width: 760px) {
+  .band { flex-direction: column; text-align: center; align-items: center; gap: 22px; }
+  .band-lead { align-items: center; }
+  .band-text { text-align: center; }
+  .band-points { justify-content: center; }
+}
+
+/* Sticker burst — playful confetti + a tilted "yay" badge that peeks off the band */
+.bsticker { position: absolute; border-radius: 50%; z-index: 0; }
+.bs1 { width: 20px; height: 20px; background: var(--sun);    top: -10px; left: 9%; }
+.bs2 { width: 14px; height: 14px; background: var(--accent); top: 34%;   left: 4%; }
+.bs3 { width: 18px; height: 18px; background: var(--sun);    bottom: 18%; right: 7%; }
+.bs4 { width: 12px; height: 12px; background: var(--accent); top: -8px;  right: 16%; }
+.byay {
+  position: absolute; top: -20px; right: 9%; z-index: 2;
+  background: var(--sun); color: var(--ink-on-teal);
+  font-family: var(--font-display, system-ui, sans-serif); font-weight: 700; font-size: 1rem;
+  padding: 8px 16px; border-radius: var(--r-pill); transform: rotate(-6deg);
+  box-shadow: 0 4px 0 rgba(6, 48, 43, 0.25);
+}
+
+/* Reassurance row — vector icon + label trio that fills the band */
+.band .bi { color: var(--ink-on-teal); display: block; }
+.band-points { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 12px 22px; margin: 2px 0; }
+.bpoint { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.02rem; }
+.bpoint .bi { width: 26px; height: 26px; }
+
+/* float the band stickers, matching the header confetti */
+@media (prefers-reduced-motion: no-preference) {
+  .bsticker { animation: float 4.5s ease-in-out infinite; }
+  .bs1 { animation-delay: -0.5s; }
+  .bs2 { animation-delay: -2.1s; }
+  .bs3 { animation-delay: -1.3s; }
+  .bs4 { animation-delay: -3.2s; }
+}
+.band-text {
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-weight: 600; font-size: clamp(1.5rem, 3.4vw, 2.4rem); line-height: 1.12;
+  max-width: 26ch; text-wrap: balance;
+}
+
+/* ---------- Footer ---------- */
+.foot {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 18px 32px;
+  padding: clamp(32px, 5vw, 48px) max(var(--pad-x), calc((100% - var(--maxw)) / 2));
+}
+.foot-logo { color: var(--accent-text); display: inline-flex; }
+.foot-logo img, .foot-logo svg { height: 34px; width: auto; }
+.foot-tag { font-weight: 700; color: var(--ink); opacity: 0.85; }
+.foot-meta { display: flex; gap: 26px; flex-wrap: wrap; }
+.foot-meta a { color: var(--ink); text-decoration: none; font-weight: 700; }
+.foot-meta a:hover { color: var(--accent-text); }
+
+/* ---------- Responsive: compose, don't shrink ---------- */
+@media (max-width: 860px) {
+  .hero { padding-bottom: clamp(48px, 9vw, 72px); }
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-text { order: 1; }
+  .hero-photo { order: 2; }
+  .hero-photo img { max-width: 380px; }
+  .hero-subhead { max-width: 40ch; }
+}
+
+@media (max-width: 560px) {
+  /* Keep nav on one clean row: logo left, Book pill right. */
+  .nav { flex-wrap: nowrap; gap: 14px; }
+  .nav-logo img, .nav-logo svg { height: 30px; }
+  .nav-links > a:not(.btn) { display: none; }   /* bones stay clean on small screens; Book pill remains */
+  .nav-cta { padding: 11px 18px; font-size: 0.95rem; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+  .hero-actions { gap: 14px; }
+  .foot { flex-direction: column; align-items: flex-start; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="page">
+
+  <header class="nav">
+    <a class="nav-logo slot-logo" href="#"><svg xmlns="http://www.w3.org/2000/svg" width="360" height="64" viewBox="0 0 360 64"><text x="0" y="46" font-family="Fredoka,'Baloo 2',Inter,sans-serif" font-size="38" font-weight="700" fill="currentColor">Sunnyside Smiles</text></svg>
+</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#">Treatments</a>
+      <a href="#">About</a>
+      <a href="#">Smile Gallery</a>
+      <a class="btn btn-primary nav-cta" href="https://example.com/sunnyside/book">Book a visit</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-dots" aria-hidden="true">
+        <span class="hd hd1"></span><span class="hd hd2"></span><span class="hd hd3"></span><span class="hd hd4"></span><span class="hd hd5"></span><span class="hd hd6"></span><span class="hd hd7"></span><span class="hd hd8"></span><span class="hd hd9"></span><span class="hd hd10"></span><span class="hd hd11"></span><span class="hd hd12"></span><span class="hd hd13"></span><span class="hd hd14"></span><span class="hd hd15"></span><span class="hd hd16"></span><span class="hd hd17"></span><span class="hd hd18"></span>
+      </div>
+      <div class="hero-inner">
+      <div class="hero-text">
+        <h1 class="hero-headline">Smiles your kids will high-five</h1>
+        <p class="hero-subhead">A friendly, stress-free orthodontic visit for kids, with every step made clear for parents, the whole way through.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://example.com/sunnyside/book">Book a visit</a>
+          <span class="offer-badge slot-offer">$500 OFF Braces or Clear Aligners</span>
+        </div>
+        <ul class="hero-reassure">
+          <li>Stress-free first visits</li>
+          <li>Friendly for kids</li>
+          <li>Clear for parents</li>
+        </ul>
+      </div>
+
+      <div class="hero-photo slot-photo">
+        <img alt="Smiling kids at a friendly orthodontic visit" src="https://images.unsplash.com/photo-1607453998774-d533f65dac99?auto=format&fit=crop&w=1280&h=1600&q=80" width="480" height="480">
+      </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <span class="bsticker bs1" aria-hidden="true"></span>
+      <span class="bsticker bs2" aria-hidden="true"></span>
+      <span class="bsticker bs3" aria-hidden="true"></span>
+      <span class="bsticker bs4" aria-hidden="true"></span>
+      <span class="byay" aria-hidden="true">✋ yay!</span>
+      <div class="band-lead">
+        <p class="band-text">Ready when you are. Let's make their first visit one to high-five about.</p>
+        <div class="band-points">
+          <span class="bpoint"><svg class="bi" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="17" cy="20" r="2.6" fill="currentColor"/><circle cx="31" cy="20" r="2.6" fill="currentColor"/><path d="M15 28q9 8 18 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Same-week appointments</span>
+          <span class="bpoint"><svg class="bi" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l4.5 13.5L42 20l-11 8.5L35 42l-11-8-11 8 4-13.5L6 20l13.5-1.5z" fill="currentColor"/></svg>Kids, teens &amp; adults</span>
+          <span class="bpoint"><svg class="bi" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="9" fill="currentColor"/><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.5 9.5l4.2 4.2M34.3 34.3l4.2 4.2M9.5 38.5l4.2-4.2M34.3 13.7l4.2-4.2"/></g></svg>HSA &amp; FSA welcome</span>
+        </div>
+      </div>
+      <a class="btn btn-onband" href="https://example.com/sunnyside/book">Book a visit</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <a class="foot-logo slot-logo" href="#"><svg xmlns="http://www.w3.org/2000/svg" width="360" height="64" viewBox="0 0 360 64"><text x="0" y="46" font-family="Fredoka,'Baloo 2',Inter,sans-serif" font-size="38" font-weight="700" fill="currentColor">Sunnyside Smiles</text></svg>
+</a>
+    <p class="foot-tag">Friendly orthodontics, every step of the way.</p>
+    <div class="foot-meta">
+      <a href="tel:(000) 000-0000">(000) 000-0000</a>
+      <a href="https://example.com/sunnyside/book">Book a visit</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
